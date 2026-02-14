@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuestros Momentos</title>
+    <style>
+        /* ESTILOS GENERALES */
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            height: 100%; 
+            width: 100%;
+            overflow: hidden; 
+            background-color: #121212; /* Fondo oscuro para que resalte el marco */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+        }
+
+        /* CONTENEDOR DE LA FOTO TIPO FÍSICA */
+        #contenedor-foto {
+            position: relative;
+            background-color: white;
+            padding: 15px 15px 60px 15px; /* Espacio abajo más ancho tipo Polaroid */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+            z-index: 5;
+            max-width: 90%;
+            max-height: 80%;
+        }
+
+        #contenedor-foto:hover {
+            transform: scale(1.02) rotate(1deg);
+        }
+
+        /* LA IMAGEN EN SÍ */
+        #foto { 
+            width: auto;
+            height: auto;
+            max-width: 80vw;
+            max-height: 70vh;
+            display: block;
+            /* Mantiene la proporción original sin estirar */
+            object-fit: contain; 
+            filter: sepia(0.1) contrast(1.05);
+        }
+
+        /* EFECTO DE GRANO Y TEXTURA */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #instrucciones {
+            position: fixed;
+            bottom: 20px;
+            color: white;
+            opacity: 0.4;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body onclick="interaccion()">
+
+    <div id="contenedor-foto">
+        <img id="foto" src="" alt="Cargando...">
+    </div>
+
+    <div class="overlay"></div>
+    <div id="instrucciones">Haz clic para cambiar la foto</div>
+
+    <audio id="musica" loop src="TU_CANCION.mp3"></audio>
+
+    <script>
+        // CONFIGURACIÓN DE TU CLOUDINARY
+        const cloudName = "dtxee95fp"; 
+        const etiqueta = "nosotros";
+        let fotos = [];
+
+        async function cargarFotos() {
+            const url = `https://res.cloudinary.com/${cloudName}/image/list/${etiqueta}.json`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                // Construimos las URLs de las fotos
+                fotos = data.resources.map(f => `https://res.cloudinary.com/${cloudName}/image/upload/v${f.version}/${f.public_id}.${f.format}`);
+                cambiar();
+            } catch (e) {
+                console.error("Error:", e);
+                alert("Asegúrate de haber desactivado 'Resource List' en Security de Cloudinary.");
+            }
+        }
+
+        function cambiar() {
+            if (fotos.length > 0) {
+                const fotoElemento = document.getElementById('foto');
+                const random = Math.floor(Math.random() * fotos.length);
+                
+                // Efecto de parpadeo al cambiar
+                fotoElemento.style.opacity = 0;
+                setTimeout(() => {
+                    fotoElemento.src = fotos[random];
+                    fotoElemento.style.opacity = 1;
+                }, 200);
+            }
+        }
+
+        function interaccion() {
+            const m = document.getElementById('musica');
+            if (m.paused) m.play();
+            cambiar();
+        }
+
+        cargarFotos();
+    </script>
+</body>
+</html>
